@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>VEGA Air</title>
+<meta name="description" content="VEGA Air: plan a door-to-door journey by arrival time. Design prototype.">
+<meta name="theme-color" content="#0D0D0F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="VEGA Air">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="stage"><div id="frame"><div id="fit"><div id="app"></div></div></div></div>
+<template id="screens">
+<div class="vega {{ rootClass }}" style="width: 390px; height: var(--appH, 844px); box-sizing: border-box; position: relative; overflow: hidden; color: var(--label); font-family: var(--sft); -webkit-font-smoothing: antialiased; background: var(--light), var(--obsidian)">
+
+<!-- SPLASH -->
+<sc-if value="{{ isSplash }}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{ goOnboard }}" aria-label="{{ t.splash.a11y }}" style="position: absolute; inset: 0; width: 390px; height: 100%; border: none; padding: 0; cursor: pointer; background: radial-gradient(95% 60% at 50% 46%, #29292B 0%, #1C1C1E 55%, #131314 100%); display: flex; flex-direction: column; align-items: center; justify-content: center">
+<span style="position: relative; display: block; width: 300px; height: 116px">
+<img class="sp-jet" src="assets/splash-jet.png" alt="" style="width: 300px; height: 116px; display: block">
+<span class="sp-flare" aria-hidden="true" style="position: absolute; left: 245px; top: 66px; width: 30px; height: 30px; border-radius: 15px; background: radial-gradient(circle, rgba(255,214,170,0.9) 0%, rgba(255,160,100,0.3) 35%, rgba(255,140,80,0) 70%); mix-blend-mode: screen"></span>
+</span>
+<span class="sp-word" style="margin-top: 28px; display: flex; flex-direction: column; align-items: center">
+<span style="font: 500 50px/56px 'Cormorant Garamond', Georgia, serif; letter-spacing: 0.34em; padding-left: 0.34em; background: linear-gradient(180deg, #F4E6CF 0%, #DDBE93 100%); -webkit-background-clip: text; background-clip: text; color: transparent">VEGA</span>
+<span style="margin-top: 10px; display: flex; align-items: center; gap: 14px"><span style="width: 64px; height: 1px; background: rgba(196,144,127,0.5)"></span><span style="font: 500 13px/16px var(--sft); letter-spacing: 0.45em; padding-left: 0.45em; color: #C4907F">AIR</span><span style="width: 64px; height: 1px; background: rgba(196,144,127,0.5)"></span></span>
+</span>
+</button>
+</sc-if>
+
+<!-- ONBOARDING -->
+<sc-if value="{{ isOnboard }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0">
+<sc-if value="{{ page0 }}" hint-placeholder-val="{{ true }}"><img class="fade" src="assets/jet.jpg" alt="A VEGA aircraft above the clouds" style="position: absolute; top: 0; left: 0; width: 390px; height: 600px; object-fit: cover; object-position: 43% 50%"></sc-if>
+<sc-if value="{{ page1 }}" hint-placeholder-val="{{ false }}"><img class="fade" src="assets/chauffeur.jpg" alt="A VEGA car waiting beside the aircraft" style="position: absolute; top: 0; left: 0; width: 390px; height: 600px; object-fit: cover; object-position: 50% 40%"></sc-if>
+<sc-if value="{{ page2 }}" hint-placeholder-val="{{ false }}"><img class="fade" src="assets/cabin.jpg" alt="Seats in the VEGA cabin" style="position: absolute; top: 0; left: 0; width: 390px; height: 600px; object-fit: cover; object-position: 62% 50%"></sc-if>
+<div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(13,13,15,0.55) 0%, rgba(13,13,15,0) 16%, rgba(13,13,15,0) 36%, rgba(13,13,15,0.75) 56%, #0D0D0F 71%)"></div>
+<button type="button" class="press ty-button" onClick="{{ goPlan }}" style="position: absolute; top: 54px; right: 12px; height: 44px; padding: 0 12px; border: none; background: transparent; color: var(--label); cursor: pointer">{{ t.onboard.skip }}</button>
+<div class="enter" style="position: absolute; left: 24px; right: 24px; bottom: 34px; display: flex; flex-direction: column">
+<h1 class="ty-title" style="margin: 0">{{ ob.title }}</h1>
+<p class="ty-body" style="margin: 12px 0 0; color: var(--label2)">{{ ob.body }}</p>
+<div style="margin: 32px 0 24px; display: flex; gap: 8px; justify-content: center" role="img" aria-label="{{ pageLabel }}">
+<span style="width: {{ dot0 }}; height: 6px; border-radius: 3px; background: {{ dotc0 }}; transition: width 250ms"></span><span style="width: {{ dot1 }}; height: 6px; border-radius: 3px; background: {{ dotc1 }}; transition: width 250ms"></span><span style="width: {{ dot2 }}; height: 6px; border-radius: 3px; background: {{ dotc2 }}; transition: width 250ms"></span>
+</div>
+<button type="button" class="press ty-button gl-primary" onClick="{{ nextPage }}" style="height: 50px; border-radius: 25px; cursor: pointer">{{ ob.button }}</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ inApp }}" hint-placeholder-val="{{ false }}">
+
+<sc-if value="{{ showNav }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; top: 54px; left: 0; right: 0; height: 44px; display: flex; align-items: center; z-index: 3; padding: 0 8px">
+<button type="button" class="press gl-secondary" onClick="{{ back }}" style="height: 40px; min-width: 44px; padding: 0 14px 0 8px; margin-left: 8px; border-radius: 20px; color: var(--champagne); font: 400 14px/18px var(--sft); display: flex; align-items: center; gap: 2px; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 19l-7-7 7-7"></path></svg>{{ backLabel }}</button>
+<p style="position: absolute; left: 100px; right: 100px; margin: 0; text-align: center; font: 600 15px/20px var(--sft)">{{ navTitle }}</p>
+</div>
+</sc-if>
+
+<main class="scr" style="position: absolute; inset: 0; overflow-y: auto; padding: {{ mainPad }}; box-sizing: border-box">
+
+<!-- PLAN -->
+<sc-if value="{{ isPlan }}" hint-placeholder-val="{{ false }}">
+<div style="position: relative">
+<div aria-hidden="true" style="position: absolute; top: -54px; left: -24px; width: 390px; height: 360px; overflow: hidden">
+<img src="assets/jet.jpg" alt="" style="width: 390px; height: 360px; object-fit: cover; object-position: 40% 48%; opacity: 0.5; display: block">
+<div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(13,13,15,0.8) 0%, rgba(13,13,15,0.35) 35%, rgba(13,13,15,0.85) 72%, #0D0D0F 100%)"></div>
+</div>
+<div class="enter" style="position: relative; display: flex; flex-direction: column">
+<div style="display: flex; justify-content: space-between; align-items: center; height: 44px">
+<p class="ty-label" style="margin: 0; color: #D3CAC0">{{ t.plan.greeting }}</p>
+<button type="button" class="press" onClick="{{ goSettings }}" aria-label="{{ t.plan.profileA11y }}" style="width: 44px; height: 44px; margin-right: -4px; border: none; background: transparent; padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center"><span class="glass-circle" style="width: 40px; height: 40px; border-radius: 20px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font: 500 13px/16px var(--sft); color: var(--champagne)">RM</span></button>
+</div>
+<h1 class="ty-title" style="margin: 40px 0 0; max-width: 320px">{{ t.plan.heading }}</h1>
+<div style="margin-top: 32px; border-radius: 22px; background: #1B1A19; overflow: hidden">
+<label style="display: flex; align-items: center; gap: 16px; padding: 20px; box-shadow: inset 0 -1px 0 var(--hair)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#BE8C68" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"></path><circle cx="12" cy="10" r="2.3"></circle></svg><span style="flex: 1; display: flex; flex-direction: column; gap: 4px"><span class="ty-caption" style="font-size: calc(12px*var(--ts))">{{ t.plan.destination }}</span><input type="text" class="ty-field" value="Emirates Towers, DIFC" style="width: 100%; background: transparent; border: none; outline: none; padding: 0; color: var(--label)"></span></label>
+<label style="display: flex; align-items: center; gap: 16px; padding: 20px; box-shadow: inset 0 -1px 0 var(--hair)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#BE8C68" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path></svg><span style="flex: 1; display: flex; flex-direction: column; gap: 4px"><span class="ty-caption" style="font-size: calc(12px*var(--ts))">{{ t.plan.arriveBy }}</span><input type="text" class="ty-field tnum" value="Thu 3 Dec, 1:00 pm" style="width: 100%; background: transparent; border: none; outline: none; padding: 0; color: var(--label)"></span></label>
+<label style="display: flex; align-items: center; gap: 16px; padding: 20px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#BE8C68" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M4 10.5L12 4l8 6.5V20H4z"></path><path d="M10 20v-5h4v5"></path></svg><span style="flex: 1; display: flex; flex-direction: column; gap: 4px"><span class="ty-caption" style="font-size: calc(12px*var(--ts))">{{ t.plan.pickup }}</span><input type="text" class="ty-field" value="Home, Bandra West, Mumbai" style="width: 100%; background: transparent; border: none; outline: none; padding: 0; color: var(--label)"></span></label>
+</div>
+<button type="button" class="press ty-button gl-primary" onClick="{{ goLoading }}" style="margin-top: 24px; height: 50px; border-radius: 25px; cursor: pointer">{{ t.plan.button }}</button>
+<h2 class="ty-section" style="margin: 40px 0 0">{{ t.plan.upcoming }}</h2>
+<button type="button" class="press" onClick="{{ goJourney }}" aria-label="{{ t.plan.tripA11y }}" style="margin-top: 16px; padding: 20px; border: none; border-radius: 22px; background: #1B1A19; color: var(--label); text-align: left; cursor: pointer; display: flex; flex-direction: column">
+<span style="display: flex; justify-content: space-between"><span class="ty-label">{{ t.common.tripDate }}</span><span class="ty-label" style="display: flex; align-items: center; gap: 6px; color: var(--copper)"><span style="width: 6px; height: 6px; border-radius: 3px; background: var(--copper)"></span>{{ t.common.onSchedule }}</span></span>
+<span style="margin-top: 12px; display: flex; align-items: center; justify-content: space-between"><span class="ty-figure" style="font-size: calc(24px*var(--ts))">BOM</span><svg width="88" height="16" viewBox="0 0 88 16" aria-hidden="true"><path d="M2 8h74" stroke="rgba(244,239,232,0.3)" stroke-width="1" stroke-dasharray="2 4"></path><path d="M80 8l-5-4v8z" fill="#BE8C68"></path></svg><span class="ty-figure" style="font-size: calc(24px*var(--ts))">DXB</span></span>
+<span style="margin-top: 8px; display: flex; justify-content: space-between; gap: 12px"><span class="ty-caption tnum" style="font-size: calc(12px*var(--ts))">{{ t.common.leaveShort }}</span><span class="ty-caption tnum" style="font-size: calc(12px*var(--ts)); text-align: right">{{ t.common.arriveShort }}</span></span>
+</button>
+</div>
+</div>
+</sc-if>
+
+<!-- SEARCH -->
+<sc-if value="{{ isSearch }}" hint-placeholder-val="{{ false }}">
+<div class="enter" style="display: flex; flex-direction: column">
+<div style="display: flex; justify-content: flex-end; align-items: center; height: 44px">
+<button type="button" class="press" onClick="{{ goSettings }}" aria-label="{{ t.plan.profileA11y }}" style="width: 44px; height: 44px; margin-right: -4px; border: none; background: transparent; padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center"><span class="glass-circle" style="width: 40px; height: 40px; border-radius: 20px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font: 500 13px/16px var(--sft); color: var(--champagne)">RM</span></button>
+</div>
+<h1 class="ty-title" style="margin: 16px 0 0">{{ t.search.heading }}</h1>
+<label style="margin-top: 28px; display: flex; align-items: center; gap: 14px; padding: 20px; border-radius: 22px; background: #1B1A19; box-shadow: inset 0 0 0 1px rgba(230,209,182,0.22)">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E6D1B6" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" style="flex: none"><circle cx="11" cy="11" r="6.5"></circle><path d="M20 20l-4.3-4.3"></path></svg>
+<input type="text" class="ty-field" aria-label="{{ t.search.mainA11y }}" value="Meeting at DIFC, 1:00 pm" style="width: 100%; background: transparent; border: none; outline: none; padding: 0; color: var(--label)">
+</label>
+<div style="margin-top: 16px; border-radius: 22px; background: #1B1A19; overflow: hidden">
+<div style="padding: 14px 20px; box-shadow: inset 0 -1px 0 var(--hair);"><p class="ty-caption" style="margin: 0; font-size: calc(12px*var(--ts))">{{ t.search.fromLabel }}</p><p class="ty-value" style="margin: 2px 0 0">{{ t.search.fromValue }}</p></div>
+<div style="padding: 14px 20px; box-shadow: inset 0 -1px 0 var(--hair);"><p class="ty-caption" style="margin: 0; font-size: calc(12px*var(--ts))">{{ t.search.toLabel }}</p><p class="ty-value" style="margin: 2px 0 0">{{ t.search.toValue }}</p></div>
+<div style="padding: 14px 20px; box-shadow: inset 0 -1px 0 var(--hair);"><p class="ty-caption" style="margin: 0; font-size: calc(12px*var(--ts))">{{ t.search.purposeLabel }}</p><p class="ty-value" style="margin: 2px 0 0">{{ t.search.purposeValue }}</p></div>
+<div style="padding: 14px 20px;"><p class="ty-caption" style="margin: 0; font-size: calc(12px*var(--ts))">{{ t.search.travellersLabel }}</p><p class="ty-value" style="margin: 2px 0 0">{{ t.search.travellersValue }}</p></div>
+</div>
+<p class="ty-label" style="margin: 24px 0 0; display: flex; align-items: center; gap: 10px; color: var(--champagne)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E6D1B6" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" style="flex: none"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l-3 2"></path></svg>{{ t.search.keyLine }}</p>
+<button type="button" class="press ty-button gl-primary" onClick="{{ goLoading }}" style="margin-top: 24px; height: 50px; border-radius: 25px; cursor: pointer">{{ t.search.button }}</button>
+</div>
+</sc-if>
+
+<!-- LOADING -->
+<sc-if value="{{ isLoading }}" hint-placeholder-val="{{ false }}">
+<div class="fade" aria-live="polite" style="display: flex; flex-direction: column; padding-top: 200px">
+<h1 class="ty-title" style="margin: 0">{{ t.loading.heading }}</h1>
+<div style="margin-top: 32px; height: 3px; border-radius: 2px; background: var(--raised); overflow: hidden" role="progressbar" aria-valuemin="0" aria-valuemax="4" aria-valuenow="{{ step }}" aria-label="{{ t.loading.heading }}"><div style="width: {{ loadPct }}; height: 3px; border-radius: 2px; background: var(--champagne); transition: width 400ms ease-out"></div></div>
+<p class="ty-label" style="margin: 16px 0 0">{{ loadNow }}</p>
+</div>
+</sc-if>
+
+<!-- CLOCK -->
+<sc-if value="{{ isClock }}" hint-placeholder-val="{{ false }}">
+<div style="position: relative">
+<div class="enter" style="position: relative; display: flex; flex-direction: column">
+<p class="ty-label" style="margin: 16px 0 0">{{ t.clock.total }}</p>
+<p class="ty-display nw" style="margin: 4px 0 0; font-size: calc(60px*var(--ts))">4h 20m</p>
+<p class="ty-body" style="margin: 8px 0 0; color: var(--champagne)">{{ t.clock.saved }}</p>
+<div style="margin-top: 28px; display: flex; flex-direction: column; gap: 14px" role="img" aria-label="{{ t.clock.compareA11y }}">
+<div style="display: grid; grid-template-columns: 72px 1fr 72px; align-items: center; gap: 12px"><span class="ty-label" style="color: var(--label)">VEGA</span><span style="height: 6px; border-radius: 3px; background: var(--raised)"><span style="display: block; width: 50%; height: 6px; border-radius: 3px; background: var(--champagne)"></span></span><span class="ty-label tnum nw" style="color: var(--label); text-align: right">4h 20m</span></div>
+<div style="display: grid; grid-template-columns: 72px 1fr 72px; align-items: center; gap: 12px"><span class="ty-label">{{ t.clock.typical }}</span><span style="height: 6px; border-radius: 3px; background: #4A4542"></span><span class="ty-label tnum nw" style="text-align: right">8h 40m</span></div>
+</div>
+<div style="margin-top: 32px; padding: 24px 0; display: flex; flex-direction: column; gap: 20px; box-shadow: inset 0 1px 0 var(--hair), inset 0 -1px 0 var(--hair)">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px"><span class="ty-label">{{ t.clock.leave }}</span><span class="nw"><span class="ty-figure">9:40 am</span><span class="ty-label"> IST</span></span></div>
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px"><span class="ty-label">{{ t.clock.arrive }}</span><span class="nw"><span class="ty-figure">12:30 pm</span><span class="ty-label"> GST</span></span></div>
+</div>
+<h2 class="ty-section" style="margin: 40px 0 24px">{{ t.clock.timeline }}</h2>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{ stages }}" as="s" hint-placeholder-count="5">
+<div style="display: flex; gap: 16px">
+<div style="width: 56px; flex: none"><p class="ty-value tnum" style="margin: 0">{{ s.time }}</p><p class="ty-caption" style="margin: 2px 0 0; color: var(--label3)">{{ s.zone }}</p></div>
+<div style="width: 10px; flex: none; display: flex; flex-direction: column; align-items: center"><span style="width: 9px; height: 9px; border-radius: 5px; box-sizing: border-box; margin-top: 7px; background: {{ s.dotFill }}; border: {{ s.dotBorder }}"></span><span style="flex: 1; width: 1px; margin-top: 6px; background: {{ s.rail }}"></span></div>
+<div style="flex: 1; padding-bottom: {{ s.pad }}"><p class="ty-value" style="margin: 0; font-weight: 500">{{ s.title }}</p><p class="ty-label" style="margin: 4px 0 0">{{ s.detail }}</p></div>
+</div>
+</sc-for>
+</div>
+<div style="margin-top: 40px; padding: 20px; border-radius: 22px; background: #1B1A19; display: flex; gap: 16px; align-items: flex-start">
+<svg width="40" height="40" viewBox="0 0 44 44" aria-hidden="true" style="flex: none"><circle cx="22" cy="22" r="20.5" fill="none" stroke="#BE8C68" stroke-width="1"></circle><path d="M22 13L22.87 19.03L26.24 15.76L24.13 20.53L31 22L24.13 23.47L26.24 28.24L22.87 24.97L22 31L21.13 24.97L17.76 28.24L19.87 23.47L13 22L19.87 20.53L17.76 15.76L21.13 19.03Z" fill="#E6D1B6"></path></svg>
+<div><p class="ty-value" style="margin: 0; font-weight: 500; color: var(--champagne)">{{ t.common.guarantee }}</p><p class="ty-label" style="margin: 6px 0 0; color: #D3CAC0">{{ t.clock.guaranteeBody }}</p></div>
+</div>
+</div>
+</div>
+</sc-if>
+
+<!-- JOURNEY -->
+<sc-if value="{{ isJourney }}" hint-placeholder-val="{{ false }}">
+<div class="enter" style="display: flex; flex-direction: column">
+<p class="ty-label" style="margin: 0; height: 44px; display: flex; align-items: center">{{ t.common.tripDateLong }}</p>
+<p class="ty-label" style="margin: 24px 0 0">{{ t.journey.expected }}</p>
+<p class="nw" style="margin: 4px 0 0"><span class="ty-display" style="font-size: calc(60px*var(--ts))">12:30 pm</span><span class="ty-label"> GST</span></p>
+<p class="ty-body" style="margin: 8px 0 0; color: var(--copper)">{{ t.common.onSchedule }}</p>
+<h2 class="ty-section" style="margin: 40px 0 0">{{ t.journey.heading }}</h2>
+<p class="ty-body" style="margin: 8px 0 0">{{ t.journey.driverLine }}</p>
+<p class="ty-label tnum" style="margin: 2px 0 0">MH 02 VG 1001</p>
+<div style="margin-top: 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<a href="#" class="press ty-button gl-secondary" style="height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; gap: 8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E6D1B6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"></path></svg>{{ t.journey.message }}</a>
+<a href="#" class="press ty-button gl-secondary" style="height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; gap: 8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E6D1B6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"></path></svg>{{ t.journey.call }}</a>
+</div>
+<button type="button" class="press" onClick="{{ toggleDetails }}" aria-expanded="{{ detailsAria }}" style="margin-top: 32px; display: flex; justify-content: space-between; align-items: center; min-height: 56px; padding: 0; border: none; background: transparent; color: var(--label); cursor: pointer; box-shadow: inset 0 1px 0 var(--hair), inset 0 -1px 0 var(--hair)"><span class="ty-value">{{ t.journey.detailsHeading }}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8E8780" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="transform: rotate({{ detailsRot }}); transition: transform 250ms"><path d="M9 6l6 6-6 6"></path></svg></button>
+<sc-if value="{{ detailsOpen }}" hint-placeholder-val="{{ false }}">
+<div class="fade" style="display: flex; flex-direction: column">
+<div style="padding: 16px 0; box-shadow: inset 0 -1px 0 var(--hair)"><p class="ty-value" style="margin: 0">{{ t.journey.luggage }}</p><p class="ty-label" style="margin: 4px 0 0">{{ t.journey.luggageDetail }}</p></div>
+<div style="padding: 16px 0; box-shadow: inset 0 -1px 0 var(--hair)"><p class="ty-value" style="margin: 0">{{ t.common.guarantee }}</p><p class="ty-label" style="margin: 4px 0 0">{{ t.journey.guaranteeDetail }}</p></div>
+<a href="#" class="ty-value" style="display: flex; align-items: center; min-height: 56px; color: var(--label); box-shadow: inset 0 -1px 0 var(--hair)">{{ t.journey.share }}</a>
+<button type="button" class="press ty-value" onClick="{{ goError }}" style="display: flex; align-items: center; min-height: 56px; padding: 0; border: none; background: transparent; color: var(--copper); text-align: left; cursor: pointer">{{ t.journey.delays }}</button>
+</div>
+</sc-if>
+<button type="button" class="press ty-button gl-primary" onClick="{{ goPass }}" style="margin-top: 32px; height: 50px; border-radius: 25px; cursor: pointer">{{ t.journey.pass }}</button>
+</div>
+</sc-if>
+
+<!-- ERROR -->
+<sc-if value="{{ isError }}" hint-placeholder-val="{{ false }}">
+<div class="enter" style="display: flex; flex-direction: column">
+<span style="margin-top: 16px; width: 48px; height: 48px; border-radius: 24px; background: rgba(190,140,104,0.14); display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#BE8C68" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7.5v5M12 16v.5"></path></svg></span>
+<h1 class="ty-title" style="margin: 24px 0 0; font-size: calc(24px*var(--ts))">{{ t.error.heading }}</h1>
+<p class="ty-body" style="margin: 12px 0 0; color: var(--label2)">{{ t.error.body }}</p>
+<h2 class="ty-section" style="margin: 32px 0 8px">{{ t.error.changes }}</h2>
+<div style="display: flex; flex-direction: column">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 56px; box-shadow: inset 0 -1px 0 var(--hair)"><span class="ty-value">{{ t.error.departure }}</span><span class="ty-value tnum nw"><span style="color: var(--label3); text-decoration: line-through">11:05</span> 11:30 IST</span></div>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 56px; box-shadow: inset 0 -1px 0 var(--hair)"><span class="ty-value">{{ t.error.transfer }}</span><span class="ty-value" style="font-weight: 400; color: var(--label2)">{{ t.error.transferValue }}</span></div>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 56px; box-shadow: inset 0 -1px 0 var(--hair)"><span class="ty-value">{{ t.error.arrival }}</span><span class="ty-value tnum nw"><span style="color: var(--label3); text-decoration: line-through">12:30</span> 12:55 GST</span></div>
+</div>
+<p class="ty-body" style="margin: 20px 0 0; color: var(--label2)">{{ t.error.refund }}</p>
+<div style="margin-top: 32px; display: flex; flex-direction: column; gap: 12px">
+<button type="button" class="press ty-button gl-primary" onClick="{{ goJourney }}" style="height: 50px; border-radius: 25px; cursor: pointer">{{ t.error.done }}</button>
+<a href="#" class="press ty-button gl-secondary" style="height: 50px; border-radius: 25px; cursor: pointer; display: flex; align-items: center; justify-content: center">{{ t.common.contactConcierge }}</a>
+</div>
+</div>
+</sc-if>
+
+<!-- PASS -->
+<sc-if value="{{ isPass }}" hint-placeholder-val="{{ false }}">
+<div class="enter" style="display: flex; flex-direction: column">
+<h1 class="ty-title" style="margin: 0">{{ t.pass.title }}</h1>
+<div style="margin-top: 24px; border-radius: 24px; overflow: hidden; background: #241E1B; box-shadow: 0 16px 36px rgba(0,0,0,0.35)">
+<div style="padding: 24px; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; justify-content: space-between; align-items: center"><span style="display: flex; align-items: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L13.45 8.49L19.07 4.93L15.51 10.55L22 12L15.51 13.45L19.07 19.07L13.45 15.51L12 22L10.55 15.51L4.93 19.07L8.49 13.45L2 12L8.49 10.55L4.93 4.93L10.55 8.49Z" fill="#E6D1B6"></path></svg><span style="font: 500 13px/16px var(--sft); letter-spacing: 0.24em">VEGA</span></span><span class="ty-label tnum" style="color: var(--champagne)">VA 001</span></div>
+<div style="display: flex; justify-content: space-between; align-items: flex-end">
+<div><p class="ty-display" style="margin: 0; font-size: calc(48px*var(--ts))">BOM</p><p class="ty-label tnum nw" style="margin: 4px 0 0; color: var(--champagne)">{{ t.pass.departs }}</p></div>
+<div style="text-align: right"><p class="ty-display" style="margin: 0; font-size: calc(48px*var(--ts))">DXB</p><p class="ty-label tnum nw" style="margin: 4px 0 0; color: var(--champagne)">{{ t.pass.arrives }}</p></div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px">
+<div><p class="ty-caption" style="margin: 0; color: var(--champagne)">{{ t.pass.boarding }}</p><p class="ty-field tnum" style="margin: 4px 0 0">10:55 IST</p></div>
+<div><p class="ty-caption" style="margin: 0; color: var(--champagne)">{{ t.pass.seat }}</p><p class="ty-field tnum" style="margin: 4px 0 0">1A</p></div>
+<div><p class="ty-caption" style="margin: 0; color: var(--champagne)">{{ t.pass.gate }}</p><p class="ty-field tnum" style="margin: 4px 0 0">A5</p></div>
+<div><p class="ty-caption" style="margin: 0; color: var(--champagne)">{{ t.pass.passenger }}</p><p class="ty-field tnum" style="margin: 4px 0 0">R. Mehta</p></div>
+</div>
+</div>
+<div aria-hidden="true" style="position: relative; height: 0"><span style="position: absolute; left: -10px; top: -10px; width: 20px; height: 20px; border-radius: 10px; background: #0D0D0F"></span><span style="position: absolute; right: -10px; top: -10px; width: 20px; height: 20px; border-radius: 10px; background: #0D0D0F"></span></div>
+<div style="background: #EFE6D8; padding: 20px 24px; display: flex; gap: 20px; align-items: center">
+<svg width="104" height="104" viewBox="0 0 126 126" role="img" aria-label="{{ t.pass.codeA11y }}" style="flex: none"><rect x="0" y="0" width="42" height="42" fill="#1A1310"></rect><rect x="6" y="6" width="30" height="30" fill="#F2EDE6"></rect><rect x="12" y="12" width="18" height="18" fill="#1A1310"></rect><rect x="84" y="0" width="42" height="42" fill="#1A1310"></rect><rect x="90" y="6" width="30" height="30" fill="#F2EDE6"></rect><rect x="96" y="12" width="18" height="18" fill="#1A1310"></rect><rect x="0" y="84" width="42" height="42" fill="#1A1310"></rect><rect x="6" y="90" width="30" height="30" fill="#F2EDE6"></rect><rect x="12" y="96" width="18" height="18" fill="#1A1310"></rect><rect x="48" y="0" width="6" height="6" fill="#1A1310"></rect><rect x="54" y="0" width="6" height="6" fill="#1A1310"></rect><rect x="66" y="0" width="6" height="6" fill="#1A1310"></rect><rect x="48" y="6" width="6" height="6" fill="#1A1310"></rect><rect x="54" y="6" width="6" height="6" fill="#1A1310"></rect><rect x="66" y="6" width="6" height="6" fill="#1A1310"></rect><rect x="72" y="6" width="6" height="6" fill="#1A1310"></rect><rect x="48" y="12" width="6" height="6" fill="#1A1310"></rect><rect x="54" y="12" width="6" height="6" fill="#1A1310"></rect><rect x="60" y="12" width="6" height="6" fill="#1A1310"></rect><rect x="72" y="12" width="6" height="6" fill="#1A1310"></rect><rect x="48" y="18" width="6" height="6" fill="#1A1310"></rect><rect x="72" y="18" width="6" height="6" fill="#1A1310"></rect><rect x="54" y="24" width="6" height="6" fill="#1A1310"></rect><rect x="66" y="24" width="6" height="6" fill="#1A1310"></rect><rect x="72" y="24" width="6" height="6" fill="#1A1310"></rect><rect x="48" y="30" width="6" height="6" fill="#1A1310"></rect><rect x="54" y="30" width="6" height="6" fill="#1A1310"></rect><rect x="66" y="30" width="6" height="6" fill="#1A1310"></rect><rect x="54" y="36" width="6" height="6" fill="#1A1310"></rect><rect x="66" y="36" width="6" height="6" fill="#1A1310"></rect><rect x="72" y="36" width="6" height="6" fill="#1A1310"></rect><rect x="48" y="42" width="6" height="6" fill="#1A1310"></rect><rect x="60" y="42" width="6" height="6" fill="#1A1310"></rect><rect x="66" y="42" width="6" height="6" fill="#1A1310"></rect><rect x="0" y="48" width="6" height="6" fill="#1A1310"></rect><rect x="6" y="48" width="6" height="6" fill="#1A1310"></rect><rect x="24" y="48" width="6" height="6" fill="#1A1310"></rect><rect x="54" y="48" width="6" height="6" fill="#1A1310"></rect><rect x="66" y="48" width="6" height="6" fill="#1A1310"></rect><rect x="72" y="48" width="6" height="6" fill="#1A1310"></rect><rect x="84" y="48" width="6" height="6" fill="#1A1310"></rect><rect x="96" y="48" width="6" height="6" fill="#1A1310"></rect><rect x="0" y="54" width="6" height="6" fill="#1A1310"></rect><rect x="24" y="54" width="6" height="6" fill="#1A1310"></rect><rect x="42" y="54" width="6" height="6" fill="#1A1310"></rect><rect x="54" y="54" width="6" height="6" fill="#1A1310"></rect><rect x="84" y="54" width="6" height="6" fill="#1A1310"></rect><rect x="90" y="54" width="6" height="6" fill="#1A1310"></rect><rect x="102" y="54" width="6" height="6" fill="#1A1310"></rect><rect x="108" y="54" width="6" height="6" fill="#1A1310"></rect><rect x="114" y="54" width="6" height="6" fill="#1A1310"></rect><rect x="120" y="54" width="6" height="6" fill="#1A1310"></rect><rect x="0" y="60" width="6" height="6" fill="#1A1310"></rect><rect x="12" y="60" width="6" height="6" fill="#1A1310"></rect><rect x="18" y="60" width="6" height="6" fill="#1A1310"></rect><rect x="24" y="60" width="6" height="6" fill="#1A1310"></rect><rect x="36" y="60" width="6" height="6" fill="#1A1310"></rect><rect x="42" y="60" width="6" height="6" fill="#1A1310"></rect><rect x="72" y="60" width="6" height="6" fill="#1A1310"></rect><rect x="78" y="60" width="6" height="6" fill="#1A1310"></rect><rect x="84" y="60" width="6" height="6" fill="#1A1310"></rect><rect x="102" y="60" width="6" height="6" fill="#1A1310"></rect><rect x="108" y="60" width="6" height="6" fill="#1A1310"></rect><rect x="114" y="60" width="6" height="6" fill="#1A1310"></rect><rect x="120" y="60" width="6" height="6" fill="#1A1310"></rect><rect x="12" y="66" width="6" height="6" fill="#1A1310"></rect><rect x="18" y="66" width="6" height="6" fill="#1A1310"></rect><rect x="24" y="66" width="6" height="6" fill="#1A1310"></rect><rect x="30" y="66" width="6" height="6" fill="#1A1310"></rect><rect x="72" y="66" width="6" height="6" fill="#1A1310"></rect><rect x="102" y="66" width="6" height="6" fill="#1A1310"></rect><rect x="108" y="66" width="6" height="6" fill="#1A1310"></rect><rect x="114" y="66" width="6" height="6" fill="#1A1310"></rect><rect x="0" y="72" width="6" height="6" fill="#1A1310"></rect><rect x="6" y="72" width="6" height="6" fill="#1A1310"></rect><rect x="12" y="72" width="6" height="6" fill="#1A1310"></rect><rect x="18" y="72" width="6" height="6" fill="#1A1310"></rect><rect x="24" y="72" width="6" height="6" fill="#1A1310"></rect><rect x="30" y="72" width="6" height="6" fill="#1A1310"></rect><rect x="36" y="72" width="6" height="6" fill="#1A1310"></rect><rect x="42" y="72" width="6" height="6" fill="#1A1310"></rect><rect x="48" y="72" width="6" height="6" fill="#1A1310"></rect><rect x="54" y="72" width="6" height="6" fill="#1A1310"></rect><rect x="60" y="72" width="6" height="6" fill="#1A1310"></rect><rect x="78" y="72" width="6" height="6" fill="#1A1310"></rect><rect x="84" y="72" width="6" height="6" fill="#1A1310"></rect><rect x="90" y="72" width="6" height="6" fill="#1A1310"></rect><rect x="96" y="72" width="6" height="6" fill="#1A1310"></rect><rect x="102" y="72" width="6" height="6" fill="#1A1310"></rect><rect x="120" y="72" width="6" height="6" fill="#1A1310"></rect><rect x="54" y="78" width="6" height="6" fill="#1A1310"></rect><rect x="60" y="78" width="6" height="6" fill="#1A1310"></rect><rect x="66" y="78" width="6" height="6" fill="#1A1310"></rect><rect x="72" y="78" width="6" height="6" fill="#1A1310"></rect><rect x="84" y="78" width="6" height="6" fill="#1A1310"></rect><rect x="90" y="78" width="6" height="6" fill="#1A1310"></rect><rect x="108" y="78" width="6" height="6" fill="#1A1310"></rect><rect x="120" y="78" width="6" height="6" fill="#1A1310"></rect><rect x="72" y="84" width="6" height="6" fill="#1A1310"></rect><rect x="78" y="84" width="6" height="6" fill="#1A1310"></rect><rect x="84" y="84" width="6" height="6" fill="#1A1310"></rect><rect x="108" y="84" width="6" height="6" fill="#1A1310"></rect><rect x="114" y="84" width="6" height="6" fill="#1A1310"></rect><rect x="78" y="90" width="6" height="6" fill="#1A1310"></rect><rect x="90" y="90" width="6" height="6" fill="#1A1310"></rect><rect x="96" y="90" width="6" height="6" fill="#1A1310"></rect><rect x="102" y="90" width="6" height="6" fill="#1A1310"></rect><rect x="108" y="90" width="6" height="6" fill="#1A1310"></rect><rect x="114" y="90" width="6" height="6" fill="#1A1310"></rect><rect x="54" y="96" width="6" height="6" fill="#1A1310"></rect><rect x="78" y="96" width="6" height="6" fill="#1A1310"></rect><rect x="84" y="96" width="6" height="6" fill="#1A1310"></rect><rect x="90" y="96" width="6" height="6" fill="#1A1310"></rect><rect x="96" y="96" width="6" height="6" fill="#1A1310"></rect><rect x="102" y="96" width="6" height="6" fill="#1A1310"></rect><rect x="48" y="102" width="6" height="6" fill="#1A1310"></rect><rect x="66" y="102" width="6" height="6" fill="#1A1310"></rect><rect x="96" y="102" width="6" height="6" fill="#1A1310"></rect><rect x="102" y="102" width="6" height="6" fill="#1A1310"></rect><rect x="114" y="102" width="6" height="6" fill="#1A1310"></rect><rect x="54" y="108" width="6" height="6" fill="#1A1310"></rect><rect x="60" y="108" width="6" height="6" fill="#1A1310"></rect><rect x="78" y="108" width="6" height="6" fill="#1A1310"></rect><rect x="84" y="108" width="6" height="6" fill="#1A1310"></rect><rect x="90" y="108" width="6" height="6" fill="#1A1310"></rect><rect x="108" y="108" width="6" height="6" fill="#1A1310"></rect><rect x="54" y="114" width="6" height="6" fill="#1A1310"></rect><rect x="66" y="114" width="6" height="6" fill="#1A1310"></rect><rect x="72" y="114" width="6" height="6" fill="#1A1310"></rect><rect x="102" y="114" width="6" height="6" fill="#1A1310"></rect><rect x="120" y="114" width="6" height="6" fill="#1A1310"></rect><rect x="48" y="120" width="6" height="6" fill="#1A1310"></rect><rect x="54" y="120" width="6" height="6" fill="#1A1310"></rect><rect x="60" y="120" width="6" height="6" fill="#1A1310"></rect><rect x="72" y="120" width="6" height="6" fill="#1A1310"></rect><rect x="78" y="120" width="6" height="6" fill="#1A1310"></rect><rect x="84" y="120" width="6" height="6" fill="#1A1310"></rect><rect x="96" y="120" width="6" height="6" fill="#1A1310"></rect><rect x="102" y="120" width="6" height="6" fill="#1A1310"></rect><rect x="120" y="120" width="6" height="6" fill="#1A1310"></rect></svg>
+<p class="ty-body" style="margin: 0; color: #3A3632">{{ t.pass.scan }}</p>
+</div>
+</div>
+<div style="margin-top: 32px; display: flex; flex-direction: column; gap: 8px">
+<a href="#" class="press ty-button gl-secondary" style="height: 50px; border-radius: 25px; cursor: pointer; display: flex; align-items: center; justify-content: center">{{ t.pass.wallet }}</a>
+<button type="button" class="press ty-button" onClick="{{ goFlight }}" style="min-height: 44px; border: none; background: transparent; color: var(--copper); cursor: pointer">{{ t.pass.flightStatus }}</button>
+</div>
+</div>
+</sc-if>
+
+<!-- FLIGHT -->
+<sc-if value="{{ isFlight }}" hint-placeholder-val="{{ false }}">
+<div class="enter" style="display: flex; flex-direction: column; margin: -106px -24px 0">
+<div style="position: relative; height: 420px">
+<img src="assets/cabin.jpg" alt="{{ t.flight.cabinAlt }}" style="width: 390px; height: 420px; object-fit: cover; display: block">
+<div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(13,13,15,0.65) 0%, rgba(13,13,15,0) 26%, rgba(13,13,15,0.25) 58%, #0D0D0F 100%)"></div>
+<div style="position: absolute; left: 24px; right: 24px; bottom: 4px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<div><p class="ty-caption" style="margin: 0; color: #D3CAC0">{{ t.flight.speed }}</p><p class="ty-figure nw" style="margin: 4px 0 0; font-size: calc(17px*var(--ts))">Mach 1.7</p></div>
+<div><p class="ty-caption" style="margin: 0; color: #D3CAC0">{{ t.flight.altitude }}</p><p class="ty-figure nw" style="margin: 4px 0 0; font-size: calc(17px*var(--ts))">58,000 ft</p></div>
+<div style="text-align: right"><p class="ty-caption" style="margin: 0; color: #D3CAC0">{{ t.flight.lands }}</p><p class="ty-figure nw" style="margin: 4px 0 0; font-size: calc(17px*var(--ts))">11:35</p></div>
+</div>
+</div>
+<div style="padding: 24px 24px 0; display: flex; flex-direction: column">
+<div style="display: flex; justify-content: space-between"><span class="ty-label">BOM</span><span class="ty-label">{{ t.flight.position }}</span><span class="ty-label">DXB</span></div>
+<div style="margin-top: 8px; height: 4px; border-radius: 2px; background: var(--raised)"><div style="width: 62%; height: 4px; border-radius: 2px; background: var(--champagne)"></div></div>
+<p class="ty-body" style="margin: 12px 0 0; color: var(--label2)">{{ t.flight.landsDetail }}</p>
+<div style="margin-top: 32px; display: flex; gap: 16px; align-items: center; padding: 16px 0; box-shadow: inset 0 1px 0 var(--hair), inset 0 -1px 0 var(--hair)">
+<div style="flex: 1"><p class="ty-value" style="margin: 0">{{ t.flight.mach }}</p><p class="ty-label" style="margin: 4px 0 0">{{ t.flight.machDetail }}</p></div>
+<a href="#" class="press ty-button gl-secondary" style="height: 44px; padding: 0 20px; border-radius: 22px; display: flex; align-items: center">{{ t.flight.view }}</a>
+</div>
+<button type="button" class="press ty-button" onClick="{{ goReceipt }}" style="margin-top: 24px; min-height: 44px; border: none; background: transparent; color: var(--copper); cursor: pointer">{{ t.flight.preview }}</button>
+</div>
+</div>
+</sc-if>
+
+<!-- RECEIPT -->
+<sc-if value="{{ isReceipt }}" hint-placeholder-val="{{ false }}">
+<div class="enter" style="display: flex; flex-direction: column">
+<h1 class="ty-title" style="margin: 16px 0 0">{{ t.receipt.heading }}</h1>
+<p class="ty-body" style="margin: 12px 0 0; color: var(--label2)">{{ t.receipt.body }}</p>
+<p class="ty-label" style="margin: 32px 0 0">{{ t.clock.total }}</p>
+<p class="ty-display nw" style="margin: 4px 0 0; font-size: calc(60px*var(--ts))">4h 14m</p>
+<p class="ty-value" style="margin: 4px 0 0; color: var(--champagne)">{{ t.receipt.saved }}</p>
+<div style="margin-top: 32px; display: flex; flex-direction: column">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 56px; box-shadow: inset 0 -1px 0 var(--hair)"><span class="ty-value">{{ t.receipt.left }}</span><span class="ty-value tnum nw" style="font-weight: 400; color: var(--label2)">9:40 am IST</span></div>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 56px; box-shadow: inset 0 -1px 0 var(--hair)"><span class="ty-value">{{ t.receipt.arrived }}</span><span class="ty-value tnum nw" style="font-weight: 400; color: var(--label2)">12:24 pm GST</span></div>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 56px; box-shadow: inset 0 -1px 0 var(--hair)"><span class="ty-value">{{ t.receipt.hours }}</span><span class="ty-value tnum nw" style="font-weight: 400; color: var(--label2)">4.4 hours</span></div>
+</div>
+<div style="margin-top: 32px; display: flex; flex-direction: column; gap: 12px">
+<a href="#" class="press ty-button gl-secondary" style="height: 50px; border-radius: 25px; cursor: pointer; display: flex; align-items: center; justify-content: center">{{ t.receipt.share }}</a>
+<button type="button" class="press ty-button gl-primary" onClick="{{ goHours }}" style="height: 50px; border-radius: 25px; cursor: pointer">{{ t.receipt.done }}</button>
+</div>
+</div>
+</sc-if>
+
+<!-- HOURS -->
+<sc-if value="{{ isHours }}" hint-placeholder-val="{{ false }}">
+<div class="enter" style="display: flex; flex-direction: column">
+<p class="ty-label" style="margin: 0; height: 44px; display: flex; align-items: center">{{ t.hours.member }}</p>
+<h1 class="ty-title" style="margin: 4px 0 0">{{ t.hours.heading }}</h1>
+<div style="margin-top: 32px; align-self: center; position: relative; width: 248px; height: 248px">
+<svg width="248" height="248" viewBox="0 0 248 248" role="img" aria-label="{{ t.hours.ringA11y }}"><circle cx="124" cy="124" r="116" fill="none" stroke="#2A2725" stroke-width="3"></circle><circle cx="124" cy="124" r="116" fill="none" stroke="#E6D1B6" stroke-width="3" stroke-linecap="round" stroke-dasharray="643 729" transform="rotate(-90 124 124)"></circle></svg>
+<div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center"><p class="ty-display" style="margin: 0; font-size: calc(60px*var(--ts))">26.5</p><p class="ty-body" style="margin: 2px 0 0; color: var(--label2)">{{ t.hours.unit }}</p></div>
+</div>
+<p class="ty-value" style="margin: 24px 0 0; text-align: center">{{ t.hours.saved }}</p>
+<p class="ty-label" style="margin: 4px 0 0; text-align: center">{{ t.hours.next }}</p>
+<h2 class="ty-section" style="margin: 40px 0 16px">{{ t.common.timePass }}</h2>
+<div style="padding: 20px; border-radius: 22px; background: #1B1A19">
+<p class="ty-value" style="margin: 0">Meridian Consulting</p>
+<p class="ty-label tnum" style="margin: 4px 0 0">{{ t.common.passBalance }}</p>
+<div style="margin-top: 16px; height: 4px; border-radius: 2px; background: var(--raised)"><div style="width: 76%; height: 4px; border-radius: 2px; background: var(--champagne)"></div></div>
+</div>
+<div style="margin-top: 24px; display: flex; flex-direction: column">
+<a href="#" class="ty-value" style="display: flex; justify-content: space-between; align-items: center; min-height: 56px; color: var(--label); box-shadow: inset 0 1px 0 var(--hair)">{{ t.hours.refer }}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8E8780" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a>
+<a href="#" class="ty-value" style="display: flex; justify-content: space-between; align-items: center; min-height: 56px; color: var(--label); box-shadow: inset 0 1px 0 var(--hair), inset 0 -1px 0 var(--hair)">{{ t.hours.reports }}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8E8780" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a>
+</div>
+</div>
+</sc-if>
+
+<!-- EMPTY -->
+<sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+<div class="enter" style="display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: 160px">
+<svg width="56" height="56" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L13.45 8.49L19.07 4.93L15.51 10.55L22 12L15.51 13.45L19.07 19.07L13.45 15.51L12 22L10.55 15.51L4.93 19.07L8.49 13.45L2 12L8.49 10.55L4.93 4.93L10.55 8.49Z" fill="none" stroke="#8E8780" stroke-width="0.8" stroke-linejoin="round"></path></svg>
+<h1 class="ty-title2" style="margin: 24px 0 0; font-size: calc(20px*var(--ts))">{{ t.empty.heading }}</h1>
+<p class="ty-body" style="margin: 8px 0 0; max-width: 300px; color: var(--label2)">{{ t.empty.body }}</p>
+<button type="button" class="press ty-button gl-primary" onClick="{{ goPlan }}" style="margin-top: 32px; padding: 0 32px; height: 50px; border-radius: 25px; cursor: pointer">{{ t.empty.button }}</button>
+</div>
+</sc-if>
+
+<!-- SETTINGS -->
+<sc-if value="{{ isSettings }}" hint-placeholder-val="{{ false }}">
+<div class="enter" style="display: flex; flex-direction: column">
+<div style="display: flex; gap: 16px; align-items: center; padding-top: 8px">
+<span style="width: 64px; height: 64px; border-radius: 32px; background: var(--raised); display: flex; align-items: center; justify-content: center; font: 500 18px/22px var(--sfd); color: var(--champagne)">RM</span>
+<div><p class="ty-section" style="margin: 0; font-size: calc(17px*var(--ts))">Rohan Mehta</p><p class="ty-label" style="margin: 4px 0 0">{{ t.hours.member }}</p></div>
+</div>
+<h2 class="ty-label" style="margin: 32px 0 8px; padding-left: 16px">{{ t.settings.travel }}</h2>
+<div style="border-radius: 22px; background: #1B1A19">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 56px; padding: 6px 16px; box-shadow: inset 0 -1px 0 var(--hair)"><span class="ty-value">{{ t.plan.pickup }}</span><span class="ty-value" style="font-weight: 400; color: var(--label2)">Bandra West</span></div>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 56px; padding: 6px 16px"><span class="ty-value">{{ t.settings.seat }}</span><span class="ty-value" style="font-weight: 400; color: var(--label2)">{{ t.settings.seatValue }}</span></div>
+</div>
+<h2 class="ty-label" style="margin: 32px 0 8px; padding-left: 16px">{{ t.settings.notifications }}</h2>
+<div style="border-radius: 22px; background: #1B1A19">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 56px; padding: 6px 16px; box-shadow: inset 0 -1px 0 var(--hair)"><span id="lbl-live" class="ty-value">{{ t.settings.tripUpdates }}</span><button type="button" role="switch" aria-checked="{{ liveOnAria }}" aria-labelledby="lbl-live" onClick="{{ toggleLive }}" style="width: 51px; height: 31px; flex: none; border: none; border-radius: 16px; padding: 2px; cursor: pointer; display: flex; transition: background 200ms; background: {{ liveTrack }}; justify-content: {{ liveJustify }}"><span style="width: 27px; height: 27px; border-radius: 14px; background: #FFFFFF; box-shadow: 0 2px 6px rgba(0,0,0,0.3)"></span></button></div>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 56px; padding: 6px 16px"><span id="lbl-mach" class="ty-value">{{ t.flight.mach }}</span><button type="button" role="switch" aria-checked="{{ machOnAria }}" aria-labelledby="lbl-mach" onClick="{{ toggleMach }}" style="width: 51px; height: 31px; flex: none; border: none; border-radius: 16px; padding: 2px; cursor: pointer; display: flex; transition: background 200ms; background: {{ machTrack }}; justify-content: {{ machJustify }}"><span style="width: 27px; height: 27px; border-radius: 14px; background: #FFFFFF; box-shadow: 0 2px 6px rgba(0,0,0,0.3)"></span></button></div>
+</div>
+<h2 class="ty-label" style="margin: 32px 0 8px; padding-left: 16px">{{ t.settings.accessibility }}</h2>
+<div style="border-radius: 22px; background: #1B1A19">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 56px; padding: 6px 16px; box-shadow: inset 0 -1px 0 var(--hair)"><span id="lbl-lg" class="ty-value">{{ t.settings.largerText }}</span><button type="button" role="switch" aria-checked="{{ largeAria }}" aria-labelledby="lbl-lg" onClick="{{ toggleLarge }}" style="width: 51px; height: 31px; flex: none; border: none; border-radius: 16px; padding: 2px; cursor: pointer; display: flex; transition: background 200ms; background: {{ largeTrack }}; justify-content: {{ largeJustify }}"><span style="width: 27px; height: 27px; border-radius: 14px; background: #FFFFFF; box-shadow: 0 2px 6px rgba(0,0,0,0.3)"></span></button></div>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 56px; padding: 6px 16px; box-shadow: inset 0 -1px 0 var(--hair)"><span id="lbl-rm" class="ty-value">{{ t.settings.reduceMotion }}</span><button type="button" role="switch" aria-checked="{{ reduceAria }}" aria-labelledby="lbl-rm" onClick="{{ toggleReduce }}" style="width: 51px; height: 31px; flex: none; border: none; border-radius: 16px; padding: 2px; cursor: pointer; display: flex; transition: background 200ms; background: {{ reduceTrack }}; justify-content: {{ reduceJustify }}"><span style="width: 27px; height: 27px; border-radius: 14px; background: #FFFFFF; box-shadow: 0 2px 6px rgba(0,0,0,0.3)"></span></button></div>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 56px; padding: 6px 16px"><span id="lbl-rt" class="ty-value">{{ t.settings.reduceTransparency }}</span><button type="button" role="switch" aria-checked="{{ rtAria }}" aria-labelledby="lbl-rt" onClick="{{ toggleRt }}" style="width: 51px; height: 31px; flex: none; border: none; border-radius: 16px; padding: 2px; cursor: pointer; display: flex; transition: background 200ms; background: {{ rtTrack }}; justify-content: {{ rtJustify }}"><span style="width: 27px; height: 27px; border-radius: 14px; background: #FFFFFF; box-shadow: 0 2px 6px rgba(0,0,0,0.3)"></span></button></div>
+</div>
+<h2 class="ty-label" style="margin: 32px 0 8px; padding-left: 16px">{{ t.settings.payment }}</h2>
+<div style="border-radius: 22px; background: #1B1A19">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 56px; padding: 6px 16px; box-shadow: inset 0 -1px 0 var(--hair)"><span class="ty-value">{{ t.common.timePass }}</span><span class="ty-value tnum" style="font-weight: 400; color: var(--label2)">{{ t.settings.passShort }}</span></div>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 56px; padding: 6px 16px"><span class="ty-value">{{ t.common.card }}</span><span class="ty-value" style="font-weight: 400; color: var(--label2)">Visa</span></div>
+</div>
+<button type="button" class="press ty-button gl-secondary" style="margin-top: 32px; height: 50px; border-radius: 25px; cursor: pointer; color: var(--copper)">{{ t.settings.signOut }}</button>
+</div>
+</sc-if>
+
+</main>
+
+<!-- CLOCK ACTION BAR -->
+<sc-if value="{{ isClock }}" hint-placeholder-val="{{ false }}">
+<div class="glass-dense" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; padding: 16px 24px 42px; display: flex; align-items: center; gap: 16px; border-radius: 28px 28px 0 0">
+<div style="flex: 1; min-width: 0"><p class="ty-label" style="margin: 0">{{ t.clock.fareLabel }}</p><p class="ty-figure nw" style="margin: 2px 0 0; font-size: calc(22px*var(--ts))">₹1,10,000</p></div>
+<button type="button" class="press ty-button gl-primary" onClick="{{ openSheet }}" style="width: 168px; height: 50px; border-radius: 25px; cursor: pointer">{{ t.clock.button }}</button>
+</div>
+</sc-if>
+
+<!-- TAB BAR -->
+<sc-if value="{{ showTabs }}" hint-placeholder-val="{{ true }}">
+<nav class="glass" aria-label="{{ t.tabs.a11y }}" style="position: absolute; left: 24px; right: 24px; bottom: 26px; height: 62px; background: rgba(30,28,27,0.62); border-radius: 32px; padding: 0 6px; box-sizing: border-box; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); z-index: 4">
+<button type="button" class="ty-tab" onClick="{{ goPlan }}" aria-current="{{ curPlan }}" style="border: none; background: transparent; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: {{ tabPlan }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M20 20l-4.3-4.3"></path></svg>{{ t.tabs.plan }}</button>
+<button type="button" class="ty-tab" onClick="{{ goJourney }}" aria-current="{{ curTrips }}" style="border: none; background: transparent; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: {{ tabTrips }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path></svg>{{ t.tabs.trips }}</button>
+<button type="button" class="ty-tab" onClick="{{ goPass }}" aria-current="{{ curPass }}" style="border: none; background: transparent; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: {{ tabPass }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v3.5a1.5 1.5 0 0 0 0 3V17H4v-3.5a1.5 1.5 0 0 0 0-3z"></path></svg>{{ t.tabs.pass }}</button>
+<button type="button" class="ty-tab" onClick="{{ goHours }}" aria-current="{{ curHours }}" style="border: none; background: transparent; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: {{ tabHours }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M12 2L13.45 8.49L19.07 4.93L15.51 10.55L22 12L15.51 13.45L19.07 19.07L13.45 15.51L12 22L10.55 15.51L4.93 19.07L8.49 13.45L2 12L8.49 10.55L4.93 4.93L10.55 8.49Z"></path></svg>{{ t.tabs.hours }}</button>
+</nav>
+</sc-if>
+
+<!-- PAYMENT SHEET -->
+<sc-if value="{{ sheetOpen }}" hint-placeholder-val="{{ false }}">
+<button type="button" class="fade" onClick="{{ closeSheet }}" aria-label="{{ t.sheet.close }}" style="position: absolute; inset: 0; border: none; background: rgba(0,0,0,0.5); z-index: 5; cursor: pointer"></button>
+<div class="sheet glass-dense" role="dialog" aria-label="{{ t.sheet.heading }}" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; border-radius: 28px 28px 0 0; padding: 8px 24px 42px">
+<div style="width: 36px; height: 5px; border-radius: 3px; background: rgba(255,255,255,0.25); margin: 0 auto 16px"></div>
+<div style="display: flex; justify-content: space-between; align-items: center"><h2 class="ty-title2" style="margin: 0; font-size: calc(20px*var(--ts))">{{ t.sheet.heading }}</h2><button type="button" class="press" onClick="{{ closeSheet }}" aria-label="{{ t.sheet.close }}" style="width: 44px; height: 44px; margin-right: -10px; border: none; border-radius: 22px; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center"><span class="glass-circle" style="width: 32px; height: 32px; border-radius: 16px; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="#B6AFA7" stroke-width="1.8" stroke-linecap="round"></path></svg></span></button></div>
+<div style="margin-top: 24px">
+<p class="ty-label" style="margin: 0; color: var(--champagne)">{{ amountKind }}</p>
+<p class="ty-display nw" style="margin: 4px 0 0; font-size: calc(52px*var(--ts))">{{ amount }}</p>
+<p class="ty-label" style="margin: 8px 0 0">{{ amountDetail }}</p>
+</div>
+<p class="ty-label" style="margin: 32px 0 4px">{{ t.sheet.methodLabel }}</p>
+<div style="display: flex; flex-direction: column" role="radiogroup" aria-label="{{ t.sheet.methodLabel }}">
+<button type="button" role="radio" aria-checked="{{ passOnAria }}" onClick="{{ payPass }}" style="width: 100%; display: flex; align-items: center; gap: 16px; padding: 16px 0; border: none; background: transparent; color: var(--label); text-align: left; cursor: pointer; box-shadow: inset 0 -1px 0 var(--hair)"><span style="width: 40px; height: 40px; border-radius: 12px; background: var(--raised); display: flex; align-items: center; justify-content: center; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L13.45 8.49L19.07 4.93L15.51 10.55L22 12L15.51 13.45L19.07 19.07L13.45 15.51L12 22L10.55 15.51L4.93 19.07L8.49 13.45L2 12L8.49 10.55L4.93 4.93L10.55 8.49Z" fill="#E6D1B6"></path></svg></span><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span class="ty-value">{{ t.common.timePass }}</span><span class="ty-label">{{ t.common.passBalanceFull }}</span></span><span style="width: 24px; display: flex; justify-content: center; opacity: {{ passTick }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E6D1B6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></button>
+<button type="button" role="radio" aria-checked="{{ cardOnAria }}" onClick="{{ payCard }}" style="width: 100%; display: flex; align-items: center; gap: 16px; padding: 16px 0; border: none; background: transparent; color: var(--label); text-align: left; cursor: pointer; box-shadow: inset 0 -1px 0 var(--hair)"><span style="width: 40px; height: 40px; border-radius: 12px; background: var(--raised); display: flex; align-items: center; justify-content: center; flex: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E6D1B6" stroke-width="1.6" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"></rect><path d="M3 10h18"></path></svg></span><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span class="ty-value">{{ t.sheet.cardName }}</span><span class="ty-label">{{ t.sheet.cardDetail }}</span></span><span style="width: 24px; display: flex; justify-content: center; opacity: {{ cardTick }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E6D1B6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></button>
+</div>
+<button type="button" class="press ty-button gl-primary" onClick="{{ confirmPay }}" style="margin-top: 24px; width: 100%; height: 50px; border-radius: 25px; cursor: pointer">{{ payButton }}</button>
+<p class="ty-label" style="margin: 12px 0 0; text-align: center">{{ t.sheet.faceId }}</p>
+</div>
+</sc-if>
+
+</sc-if>
+
+<!-- PRESENTATION CHROME: status bar, Dynamic Island, home indicator (drawn by iOS in the real app) -->
+<sc-if value="{{ showChrome }}" hint-placeholder-val="{{ true }}">
+<div aria-hidden="true" style="position: absolute; top: 0; left: 0; right: 0; height: 54px; z-index: 20; pointer-events: none; color: var(--label)">
+<span style="position: absolute; left: 0; width: 132px; top: 18px; text-align: center; font: 600 17px/22px var(--sft)">9:41</span>
+<span style="position: absolute; left: 132px; top: 11px; width: 126px; height: 37px; border-radius: 19px; background: #000000"></span>
+<span style="position: absolute; right: 0; width: 132px; top: 22px; display: flex; justify-content: center; align-items: center; gap: 6px"><svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"></rect><rect x="5" y="6" width="3" height="6" rx="1" fill="currentColor"></rect><rect x="10" y="3" width="3" height="9" rx="1" fill="currentColor"></rect><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"></rect></svg><svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 11.6l2.3-2.7a3.3 3.3 0 0 0-4.6 0zM8 5.9c1.6 0 3 .6 4.1 1.6l1.2-1.4A7.6 7.6 0 0 0 8 4a7.6 7.6 0 0 0-5.3 2.1l1.2 1.4C5 6.5 6.4 5.9 8 5.9zM8 2.2c2.6 0 4.9 1 6.6 2.6L15.8 3.4A10.9 10.9 0 0 0 8 .3 10.9 10.9 0 0 0 .2 3.4l1.2 1.4A9.2 9.2 0 0 1 8 2.2z" fill="currentColor"></path></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="22" height="12" rx="3.5" fill="none" stroke="currentColor" stroke-opacity="0.4"></rect><rect x="2" y="2" width="19" height="9" rx="2" fill="currentColor"></rect><path d="M24 4.5v4c.8-.3 1.5-1 1.5-2s-.7-1.7-1.5-2z" fill="currentColor" fill-opacity="0.45"></path></svg></span>
+</div>
+<span aria-hidden="true" style="position: absolute; left: 128px; bottom: 8px; width: 134px; height: 5px; border-radius: 3px; background: rgba(244,239,232,0.72); z-index: 20; pointer-events: none"></span>
+</sc-if>
+
+</div>
+</template>
+<script src="runtime.js"></script>
+<script src="app-logic.js"></script>
+<script src="boot.js"></script>
+</body>
+</html>
