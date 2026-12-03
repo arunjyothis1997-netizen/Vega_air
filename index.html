@@ -10,11 +10,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="VEGA Air">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="assets/icon-192.png">
-<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@300;400;500;600&display=swap">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="./styles.css">
 </head>
 <body>
 <div id="stage"><div id="frame"><div id="fit"><div id="app"></div></div></div></div>
@@ -25,7 +25,7 @@
 <sc-if value="{{ isSplash }}" hint-placeholder-val="{{ true }}">
 <button type="button" onClick="{{ goOnboard }}" aria-label="{{ t.splash.a11y }}" style="position: absolute; inset: 0; width: 390px; height: 100%; border: none; padding: 0; cursor: pointer; background: radial-gradient(95% 60% at 50% 46%, #29292B 0%, #1C1C1E 55%, #131314 100%); display: flex; flex-direction: column; align-items: center; justify-content: center">
 <span style="position: relative; display: block; width: 300px; height: 116px">
-<img class="sp-jet" src="assets/splash-jet.png" alt="" style="width: 300px; height: 116px; display: block">
+<img class="sp-jet" src="./splash-jet.png" alt="" style="width: 300px; height: 116px; display: block">
 <span class="sp-flare" aria-hidden="true" style="position: absolute; left: 245px; top: 66px; width: 30px; height: 30px; border-radius: 15px; background: radial-gradient(circle, rgba(255,214,170,0.9) 0%, rgba(255,160,100,0.3) 35%, rgba(255,140,80,0) 70%); mix-blend-mode: screen"></span>
 </span>
 <span class="sp-word" style="margin-top: 28px; display: flex; flex-direction: column; align-items: center">
@@ -38,9 +38,9 @@
 <!-- ONBOARDING -->
 <sc-if value="{{ isOnboard }}" hint-placeholder-val="{{ false }}">
 <div style="position: absolute; inset: 0">
-<sc-if value="{{ page0 }}" hint-placeholder-val="{{ true }}"><img class="fade" src="assets/jet.jpg" alt="A VEGA aircraft above the clouds" style="position: absolute; top: 0; left: 0; width: 390px; height: 600px; object-fit: cover; object-position: 43% 50%"></sc-if>
-<sc-if value="{{ page1 }}" hint-placeholder-val="{{ false }}"><img class="fade" src="assets/chauffeur.jpg" alt="A VEGA car waiting beside the aircraft" style="position: absolute; top: 0; left: 0; width: 390px; height: 600px; object-fit: cover; object-position: 50% 40%"></sc-if>
-<sc-if value="{{ page2 }}" hint-placeholder-val="{{ false }}"><img class="fade" src="assets/cabin.jpg" alt="Seats in the VEGA cabin" style="position: absolute; top: 0; left: 0; width: 390px; height: 600px; object-fit: cover; object-position: 62% 50%"></sc-if>
+<sc-if value="{{ page0 }}" hint-placeholder-val="{{ true }}"><img class="fade" src="./jet.jpg" alt="A VEGA aircraft above the clouds" style="position: absolute; top: 0; left: 0; width: 390px; height: 600px; object-fit: cover; object-position: 43% 50%"></sc-if>
+<sc-if value="{{ page1 }}" hint-placeholder-val="{{ false }}"><img class="fade" src="./chauffeur.jpg" alt="A VEGA car waiting beside the aircraft" style="position: absolute; top: 0; left: 0; width: 390px; height: 600px; object-fit: cover; object-position: 50% 40%"></sc-if>
+<sc-if value="{{ page2 }}" hint-placeholder-val="{{ false }}"><img class="fade" src="./cabin.jpg" alt="Seats in the VEGA cabin" style="position: absolute; top: 0; left: 0; width: 390px; height: 600px; object-fit: cover; object-position: 62% 50%"></sc-if>
 <div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(13,13,15,0.55) 0%, rgba(13,13,15,0) 16%, rgba(13,13,15,0) 36%, rgba(13,13,15,0.75) 56%, #0D0D0F 71%)"></div>
 <button type="button" class="press ty-button" onClick="{{ goPlan }}" style="position: absolute; top: 54px; right: 12px; height: 44px; padding: 0 12px; border: none; background: transparent; color: var(--label); cursor: pointer">{{ t.onboard.skip }}</button>
 <div class="enter" style="position: absolute; left: 24px; right: 24px; bottom: 34px; display: flex; flex-direction: column">
@@ -69,7 +69,7 @@
 <sc-if value="{{ isPlan }}" hint-placeholder-val="{{ false }}">
 <div style="position: relative">
 <div aria-hidden="true" style="position: absolute; top: -54px; left: -24px; width: 390px; height: 360px; overflow: hidden">
-<img src="assets/jet.jpg" alt="" style="width: 390px; height: 360px; object-fit: cover; object-position: 40% 48%; opacity: 0.5; display: block">
+<img src="./jet.jpg" alt="" style="width: 390px; height: 360px; object-fit: cover; object-position: 40% 48%; opacity: 0.5; display: block">
 <div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(13,13,15,0.8) 0%, rgba(13,13,15,0.35) 35%, rgba(13,13,15,0.85) 72%, #0D0D0F 100%)"></div>
 </div>
 <div class="enter" style="position: relative; display: flex; flex-direction: column">
@@ -240,7 +240,7 @@
 <sc-if value="{{ isFlight }}" hint-placeholder-val="{{ false }}">
 <div class="enter" style="display: flex; flex-direction: column; margin: -106px -24px 0">
 <div style="position: relative; height: 420px">
-<img src="assets/cabin.jpg" alt="{{ t.flight.cabinAlt }}" style="width: 390px; height: 420px; object-fit: cover; display: block">
+<img src="./cabin.jpg" alt="{{ t.flight.cabinAlt }}" style="width: 390px; height: 420px; object-fit: cover; display: block">
 <div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(13,13,15,0.65) 0%, rgba(13,13,15,0) 26%, rgba(13,13,15,0.25) 58%, #0D0D0F 100%)"></div>
 <div style="position: absolute; left: 24px; right: 24px; bottom: 4px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
 <div><p class="ty-caption" style="margin: 0; color: #D3CAC0">{{ t.flight.speed }}</p><p class="ty-figure nw" style="margin: 4px 0 0; font-size: calc(17px*var(--ts))">Mach 1.7</p></div>
@@ -402,8 +402,8 @@
 
 </div>
 </template>
-<script src="runtime.js"></script>
-<script src="app-logic.js"></script>
-<script src="boot.js"></script>
+<script src="./runtime.js"></script>
+<script src="./app-logic.js"></script>
+<script src="./boot.js"></script>
 </body>
 </html>

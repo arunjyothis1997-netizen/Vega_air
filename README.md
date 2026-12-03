@@ -14,7 +14,7 @@ Team: Ananya, Ankam Kaushik, Arundhathi, Nanditha, Nilanjan, Taysha.
 | `runtime.js` | Small script that draws the screens and handles taps |
 | `boot.js` | Fits the app to the screen, times the splash, enables install |
 | `manifest.webmanifest`, `sw.js` | Lets the app install to a phone's home screen and work offline |
-| `assets/` | Photography, the splash aircraft and app icons |
+| `./` | Photography, the splash aircraft and app icons |
 
 No build step or installation is needed. It's plain HTML, CSS and JavaScript.
 
@@ -22,7 +22,7 @@ No build step or installation is needed. It's plain HTML, CSS and JavaScript.
 
 1. Sign in to GitHub and create a new repository, for example `vega-air`. Make it public.
 2. On the new repository's page, choose **uploading an existing file**.
-3. Drag in everything from this folder, including the `assets` folder, then select **Commit changes**.
+3. Drag in every file from this folder (all of them sit side by side, there are no subfolders), then select **Commit changes**. `index.html` must be at the top level of the repository, not inside another folder.
 4. Open **Settings › Pages**. Under **Build and deployment**, set **Source** to **Deploy from a branch**, choose **main** and **/ (root)**, then **Save**.
 5. After a minute or two the address appears at the top of that page, for example `https://your-username.github.io/vega-air/`.
 
